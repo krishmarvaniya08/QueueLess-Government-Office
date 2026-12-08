@@ -1,0 +1,36 @@
+# Environments & Secrets
+.env
+*.env
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+env/
+.venv/
+
+# Testing & Coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Logs & temp
+*.log
+scratch/
+.system_generated/
+
+# OS artifacts
+.DS_Store
+Thumbs.db
+
+# Local duplicates, staging archives, and temporary scripts
+QueueLess Government Office/
+QueueLess-GitHub/
+QueueLess-GitHub.zip
+extract.py
+*.backup
+FINAL_DELIVERY_REPORT_V2.md
+
+# Generated QR code images
+frontend/assets/qrcodes/*.png

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TV Display Setup — QueueLess</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        body { min-height: 100vh; background: #f0f4f8; display: flex; align-items: center; justify-content: center; }
+        .setup-card { width: 100%; max-width: 480px; }
+        .tv-icon { font-size: 3rem; color: #0d6efd; }
+    </style>
+</head>
+<body>
+
+    <div class="setup-card px-3">
+        <div class="text-center mb-4">
+            <div class="tv-icon mb-2"><i class="bi bi-tv-fill"></i></div>
+            <h3 class="fw-bold">TV Token Display</h3>
+            <p class="text-muted small">Configure the large-screen queue display for your office.</p>
+        </div>
+
+        <div class="card shadow border-0">
+            <div class="card-body p-4">
+
+                <div id="login-notice" class="alert alert-info d-none">
+                    <i class="bi bi-info-circle me-1"></i>
+                    You need to be logged in to configure the TV display.
+                    <a href="/login.html?redirect=/tv-setup.html" class="alert-link">Log in now</a>
+                </div>
+
+                <form id="tv-setup-form" onsubmit="startTvDisplay(event)">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Select Office</label>
+                        <select id="tv-office" class="form-select" required onchange="loadServicesForOffice()">
+                            <option value="">-- Select Office --</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold small">Service Filter</label>
+                        <select id="tv-service" class="form-select">
+                            <option value="">-- All Services --</option>
+                        </select>
+                        <div class="form-text">Leave blank to show all services on this office's display.</div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 fw-bold btn-lg">
+                        <i class="bi bi-play-circle-fill me-2"></i> Launch TV Display
+                    </button>
+                </form>
+
+                <div class="text-center mt-3">
+                    <a href="/login.html" class="small text-muted text-decoration-none">
+                        <i class="bi bi-arrow-left me-1"></i> Back to Login
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-container"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/api.js"></script>
+    <script src="/js/common.js"></script>
+    <script src="/js/auth.js"></script>
+    <script>
+        let allServices = [];
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Check if logged in — any role can access TV setup
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = '/login.html?redirect=/tv-setup.html';
+                return;
+            }
+
+            try {
+                // Load offices
+                const offRes = await API.get('/offices');
+                if (offRes.success && offRes.data && offRes.data.length > 0) {
+                    const sel = document.getElementById('tv-office');
+                    sel.innerHTML = '<option value="">-- Select Office --</option>';
+                    offRes.data.forEach(o => {
+                        sel.innerHTML += `<option value="${o.id}">${escapeHtml(o.name)}</option>`;
+                    });
+                } else {
+                    showToast('warning', 'No Offices', 'No offices found. Please ask Admin to add one.');
+                }
+
+                // Load all services into memory
+                const svcRes = await API.get('/services');
+                if (svcRes.success && svcRes.data) {
+                    allServices = svcRes.data;
+                }
+            } catch (e) {
+                showToast('error', 'Error', 'Could not load office/service data. Are you logged in?');
+            }
+        });
+
+        function loadServicesForOffice() {
+            const officeId = parseInt(document.getElementById('tv-office').value);
+            const svcSel = document.getElementById('tv-service');
+            svcSel.innerHTML = '<option value="">-- All Services --</option>';
+            if (!officeId) return;
+            const filtered = allServices.filter(s => s.office_id === officeId && s.is_active !== false);
+            filtered.forEach(s => {
+                svcSel.innerHTML += `<option value="${s.id}">${escapeHtml(s.name)}</option>`;
+            });
+        }
+
+        function startTvDisplay(e) {
+            e.preventDefault();
+            const officeId = document.getElementById('tv-office').value;
+            const serviceId = document.getElementById('tv-service').value;
+
+            if (!officeId) {
+                showToast('warning', 'Required', 'Please select an office first.');
+                return;
+            }
+
+            let url = `/tv-display.html?office_id=${officeId}`;
+            if (serviceId) url += `&service_id=${serviceId}`;
+            window.location.href = url;
+        }
+    </script>
+</body>
+</html>

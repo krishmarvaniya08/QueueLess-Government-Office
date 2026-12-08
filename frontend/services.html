@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Government Services Directory — QueueLess</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/animations.css">
+    <link rel="stylesheet" href="/css/responsive.css">
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg gov-navbar">
+        <div class="container">
+            <a class="navbar-brand gov-brand" href="/">
+                <i class="bi bi-shield-check text-primary"></i>
+                <span>QueueLess <span class="text-primary">Gov</span></span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#govNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="govNav">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-4">
+                    <li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/about.html">About</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="/services.html">Services</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/contact.html">Contact</a></li>
+                </ul>
+                <div class="d-flex align-items-center gap-2">
+                    <a href="/login.html" class="btn btn-outline-primary">Login</a>
+                    <a href="/register.html" class="btn btn-primary">Citizen Register</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container py-5">
+        <div class="text-center max-w-700 mx-auto mb-5">
+            <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-bold mb-2">DIRECTORY</span>
+            <h1 class="fw-bold">Public Citizen Services</h1>
+            <p class="text-muted">Explore supported departments, average processing durations, and take your virtual token remotely.</p>
+        </div>
+
+        <div id="services-loading" class="text-center py-5">
+            <span class="spinner spinner-dark me-2"></span>
+            <span>Loading public services...</span>
+        </div>
+
+        <div class="row g-4" id="services-container" style="display: none;">
+            <!-- Dynamically populated -->
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="gov-footer mt-auto">
+        <div class="container text-center small text-muted">
+            &copy; 2026 QueueLess Government Office Platform. All Rights Reserved.
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/api.js"></script>
+    <script src="/js/common.js"></script>
+    <script>
+        async function loadPublicServices() {
+            try {
+                const res = await API.get('/services');
+                const loading = document.getElementById('services-loading');
+                const container = document.getElementById('services-container');
+
+                if (res.success && res.data) {
+                    loading.style.display = 'none';
+                    container.style.display = 'flex';
+
+                    container.innerHTML = res.data.map(s => `
+                        <div class="col-md-6 col-lg-4">
+                            <div class="card h-100 p-4 border-0 shadow-sm fade-in">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <span class="badge bg-primary text-uppercase">${escapeHtml(s.code)}</span>
+                                    <span class="badge bg-light text-secondary"><i class="bi bi-stopwatch me-1"></i>~${s.average_service_time} min</span>
+                                </div>
+                                <h5 class="fw-bold text-dark mb-2">${escapeHtml(s.name)}</h5>
+                                <p class="text-muted small mb-3 flex-grow-1">${escapeHtml(s.description || 'Public government verification and processing service.')}</p>
+                                <div class="border-top pt-3 d-flex justify-content-between align-items-center">
+                                    <small class="text-secondary"><i class="bi bi-building me-1"></i>${escapeHtml(s.office_name)}</small>
+                                    <a href="/citizen/take-token.html" class="btn btn-sm btn-primary">
+                                        <i class="bi bi-ticket-perforated me-1"></i> Take Token
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+        document.addEventListener('DOMContentLoaded', loadPublicServices);
+    </script>
+</body>
+</html>

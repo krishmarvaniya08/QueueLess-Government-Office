@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Official Performance Reports — Admin Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/css/animations.css">
+    <link rel="stylesheet" href="/css/responsive.css">
+</head>
+<body>
+
+    <div class="dashboard-layout">
+        <aside class="dashboard-sidebar no-print">
+            <div class="sidebar-header">
+                <div class="sidebar-brand">
+                    <i class="bi bi-shield-lock-fill text-danger"></i>
+                    <span>Admin Portal</span>
+                </div>
+            </div>
+            <ul class="sidebar-menu">
+                <li class="sidebar-section-title">Administration</li>
+                <li class="sidebar-item"><a href="/admin/dashboard.html" class="sidebar-link"><i class="bi bi-speedometer2"></i> Executive Overview</a></li>
+                <li class="sidebar-item"><a href="/admin/users.html" class="sidebar-link"><i class="bi bi-people"></i> Manage Users</a></li>
+                <li class="sidebar-item"><a href="/admin/offices.html" class="sidebar-link"><i class="bi bi-building"></i> Offices Directory</a></li>
+                <li class="sidebar-item"><a href="/admin/services.html" class="sidebar-link"><i class="bi bi-grid"></i> Services Config</a></li>
+                <li class="sidebar-item"><a href="/admin/counters.html" class="sidebar-link"><i class="bi bi-aspect-ratio"></i> Desk Counters</a></li>
+                <li class="sidebar-item"><a href="/admin/tokens.html" class="sidebar-link"><i class="bi bi-ticket-perforated"></i> Token Records</a></li>
+                <li class="sidebar-item"><a href="/admin/reports.html" class="sidebar-link active"><i class="bi bi-file-earmark-bar-graph"></i> Performance Reports</a></li>
+                <li class="sidebar-item"><a href="/admin/analytics.html" class="sidebar-link"><i class="bi bi-graph-up"></i> ML & Demand Analytics</a></li>
+                <li class="sidebar-item"><a href="/admin/settings.html" class="sidebar-link"><i class="bi bi-gear"></i> System Settings</a></li>
+            </ul>
+            <div class="sidebar-footer">
+                <button class="btn btn-sm btn-outline-danger w-100 btn-logout"><i class="bi bi-box-arrow-right me-1"></i> Sign Out</button>
+            </div>
+        </aside>
+
+        <div class="dashboard-main">
+            <header class="dashboard-topbar no-print">
+                <div class="topbar-left">
+                    <button class="mobile-toggle"><i class="bi bi-list"></i></button>
+                    <h1 class="page-title">Executive Reports & Audits</h1>
+                </div>
+                <div class="topbar-right">
+                    <button class="btn btn-outline-primary btn-sm" onclick="window.print()">
+                        <i class="bi bi-printer me-1"></i> Print Report
+                    </button>
+                </div>
+            </header>
+
+            <main class="dashboard-content">
+                <!-- Filters & Period Tabs -->
+                <div class="card border-0 shadow-sm p-4 mb-4 no-print">
+                    <div class="row g-3 align-items-end">
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Reporting Frequency</label>
+                            <select id="report-type" class="form-select" onchange="loadSelectedReport()">
+                                <option value="daily">Daily Report (Today)</option>
+                                <option value="weekly">Weekly Trend Analysis (Last 7 Days)</option>
+                                <option value="monthly">Monthly Aggregate Summary (Last 30 Days)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Filter Office</label>
+                            <select id="report-office" class="form-select" onchange="loadSelectedReport()">
+                                <option value="">All Administrative Offices</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 text-md-end">
+                            <!-- CSV Export removed per F5 requirements -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Report Content Display -->
+                <div id="report-output-container">
+                    <div class="card p-5 text-center text-muted">
+                        <span class="spinner spinner-dark mx-auto mb-2"></span> Loading report...
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/api.js"></script>
+    <script src="/js/common.js"></script>
+    <script src="/js/auth.js"></script>
+    <script>
+        let latestReportData = null;
+
+        async function loadSelectedReport() {
+            const type = document.getElementById('report-type').value;
+            const officeId = document.getElementById('report-office').value;
+            const container = document.getElementById('report-output-container');
+
+            let url = `/reports/${type}`;
+            if (officeId) url += `?office_id=${officeId}`;
+
+            try {
+                const res = await API.get(url);
+                if (res.success && res.data) {
+                    latestReportData = res.data;
+                    renderReport(type, res.data);
+                }
+            } catch (e) {
+                showToast('error', 'Error', 'Failed to fetch report');
+            }
+        }
+
+        function renderReport(type, data) {
+            const container = document.getElementById('report-output-container');
+            if (type === 'daily') {
+                container.innerHTML = `
+                    <div class="card border-0 shadow-sm p-4">
+                        <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-4">
+                            <div>
+                                <h4 class="fw-bold mb-1">Daily Facility Performance Report</h4>
+                                <small class="text-muted">Date: ${data.date}</small>
+                            </div>
+                            <span class="badge bg-primary px-3 py-2">STATUS: FINALIZED</span>
+                        </div>
+                        <div class="row g-3 mb-4 text-center">
+                            <div class="col-md-3">
+                                <div class="p-3 bg-light rounded border">
+                                    <div class="text-muted small">Total Tokens Issued</div>
+                                    <div class="fs-3 fw-bold text-primary">${data.total_tokens}</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="p-3 bg-light rounded border">
+                                    <div class="text-muted small">Completed Services</div>
+                                    <div class="fs-3 fw-bold text-success">${data.completed}</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="p-3 bg-light rounded border">
+                                    <div class="text-muted small">Cancelled Tokens</div>
+                                    <div class="fs-3 fw-bold text-danger">${data.cancelled}</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="p-3 bg-light rounded border">
+                                    <div class="text-muted small">Skipped Tokens</div>
+                                    <div class="fs-3 fw-bold text-secondary">${data.skipped}</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row g-3 text-center">
+                            <div class="col-md-6">
+                                <div class="p-3 border rounded">
+                                    <div class="text-muted small">Average Waiting Time</div>
+                                    <div class="fs-4 fw-bold text-info">${data.average_wait_minutes} minutes</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="p-3 border rounded">
+                                    <div class="text-muted small">Average Service Duration</div>
+                                    <div class="fs-4 fw-bold text-purple">${data.average_service_minutes} minutes</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (type === 'weekly') {
+                container.innerHTML = `
+                    <div class="card border-0 shadow-sm p-4">
+                        <h4 class="fw-bold mb-1">Weekly Queue & Volume Analysis</h4>
+                        <p class="text-muted small mb-4">${data.week_range}</p>
+                        <div class="table-responsive">
+                            <table class="table align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Day</th>
+                                        <th>Total Tokens</th>
+                                        <th>Completed</th>
+                                        <th>Avg Wait Time</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${data.daily_breakdown.map(d => `
+                                        <tr>
+                                            <td class="fw-semibold">${d.date}</td>
+                                            <td><span class="badge bg-light text-dark">${d.day_name}</span></td>
+                                            <td>${d.total_tokens}</td>
+                                            <td><span class="text-success fw-bold">${d.completed}</span></td>
+                                            <td>${d.average_wait_minutes} min</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            } else if (type === 'monthly') {
+                container.innerHTML = `
+                    <div class="card border-0 shadow-sm p-4">
+                        <h4 class="fw-bold mb-1">Monthly Aggregate Summary</h4>
+                        <p class="text-muted small mb-4">Total Tokens Past 30 Days: <strong>${data.total_tokens_30d}</strong></p>
+                        <h5 class="fw-bold mt-3 mb-2">Office Performance Breakdown</h5>
+                        <div class="table-responsive mb-4">
+                            <table class="table align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Office Name</th>
+                                        <th>Total Volume</th>
+                                        <th>Completed</th>
+                                        <th>Completion Rate</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${data.office_performance.map(o => `
+                                        <tr>
+                                            <td class="fw-bold">${escapeHtml(o.office_name)}</td>
+                                            <td>${o.total_tokens}</td>
+                                            <td class="text-success fw-bold">${o.completed}</td>
+                                            <td>${o.total_tokens > 0 ? Math.round((o.completed / o.total_tokens) * 100) : 0}%</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const user = await Auth.requireAuth(['admin']);
+            if (user) {
+                const offRes = await API.get('/offices');
+                if (offRes.success && offRes.data) {
+                    const sel = document.getElementById('report-office');
+                    sel.innerHTML = '<option value="">All Administrative Offices</option>' +
+                        offRes.data.map(o => `<option value="${o.id}">${escapeHtml(o.name)}</option>`).join('');
+                }
+                loadSelectedReport();
+            }
+        });
+    </script>
+</body>
+</html>

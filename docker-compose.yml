@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  db:
+    image: mysql:8.0
+    container_name: queueless_mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password_prod
+      MYSQL_DATABASE: queueless
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql
+      - ./database/seed.sql:/docker-entrypoint-initdb.d/02_seed.sql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 10s
+      retries: 5
+
+  web:
+    build: .
+    container_name: queueless_app
+    restart: always
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: mysql+pymysql://root:root_password_prod@db:3306/queueless?charset=utf8mb4
+      SECRET_KEY: prod_secure_queueless_key_2026_jwt
+      FLASK_ENV: production
+      PORT: 5000
+    ports:
+      - "5000:5000"
+
+volumes:
+  mysql_data:

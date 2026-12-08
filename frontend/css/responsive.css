@@ -1,0 +1,103 @@
+/* ===================================================
+   QueueLess Government Office - Responsive CSS
+   =================================================== */
+
+@media (max-width: 992px) {
+    .dashboard-sidebar {
+        position: fixed;
+        left: -260px;
+        top: 0;
+        bottom: 0;
+        z-index: 1050;
+    }
+
+    .dashboard-sidebar.show {
+        left: 0;
+        box-shadow: 0 0 25px rgba(0, 0, 0, 0.4);
+    }
+
+    .mobile-toggle {
+        display: block;
+    }
+
+    .hero-title {
+        font-size: 2.1rem;
+    }
+
+    .stat-card {
+        padding: 1rem;
+    }
+
+    .stat-info .stat-value {
+        font-size: 1.5rem;
+    }
+
+    .token-big-number {
+        font-size: 2.75rem;
+    }
+
+    .officer-serving-number {
+        font-size: 3rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .dashboard-content {
+        padding: 1rem;
+    }
+
+    .dashboard-topbar {
+        padding: 0.75rem 1rem;
+    }
+
+    .token-meta-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .hero-title {
+        font-size: 1.75rem;
+    }
+
+    .hero-section {
+        padding: 3rem 1rem;
+    }
+
+    .btn-lg {
+        padding: 0.65rem 1.25rem;
+        font-size: 0.95rem;
+    }
+}
+
+/* Print Token Styling */
+@media print {
+    body {
+        background: #ffffff !important;
+        color: #000000 !important;
+    }
+
+    .gov-navbar,
+    .dashboard-sidebar,
+    .dashboard-topbar,
+    .gov-footer,
+    .no-print,
+    .btn,
+    #toast-container {
+        display: none !important;
+    }
+
+    .dashboard-layout,
+    .dashboard-main,
+    .dashboard-content {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    .printable-token-ticket {
+        border: 2px dashed #000000 !important;
+        padding: 2rem !important;
+        max-width: 480px !important;
+        margin: 2rem auto !important;
+        box-shadow: none !important;
+    }
+}

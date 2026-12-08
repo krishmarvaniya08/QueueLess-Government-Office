@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Officer Calling Terminal — QueueLess</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/css/animations.css">
+    <link rel="stylesheet" href="/css/responsive.css">
+    <style>
+        /* ── Counter Cards ── */
+        .counter-card {
+            border-radius: 12px;
+            border: 2px solid #e2e8f0;
+            background: #fff;
+            transition: box-shadow .2s, border-color .2s;
+            height: 100%;
+        }
+        .counter-card.serving  { border-color: #22c55e; }
+        .counter-card.idle     { border-color: #94a3b8; }
+        .counter-card.paused   { border-color: #f59e0b; }
+        .counter-card:hover    { box-shadow: 0 4px 20px rgba(0,0,0,.1); }
+
+        .counter-card-header {
+            padding: 14px 18px 10px;
+            border-bottom: 1px solid #f1f5f9;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+        .counter-number-label { font-size: .72rem; color: #64748b; text-transform: uppercase; letter-spacing: .05em; }
+        .counter-name         { font-size: 1rem; font-weight: 700; color: #1e293b; }
+
+        .counter-card-body  { padding: 14px 18px; }
+        .counter-token-big  {
+            font-size: 2.4rem;
+            font-weight: 800;
+            letter-spacing: .06em;
+            color: #2563eb;
+            line-height: 1;
+        }
+        .counter-token-big.idle-token { color: #94a3b8; }
+        .counter-stat-row { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 10px; }
+        .counter-stat { font-size: .82rem; color: #475569; }
+        .counter-stat strong { color: #1e293b; display: block; font-size: .9rem; }
+
+        .counter-officer-row {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #f1f5f9;
+            font-size: .82rem;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .counter-next-row {
+            margin-top: 8px;
+            background: #f8fafc;
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: .82rem;
+        }
+        .counter-next-label { color: #64748b; font-weight: 600; text-transform: uppercase; font-size: .68rem; letter-spacing: .05em; }
+        .counter-next-value { font-weight: 700; color: #0f766e; }
+
+        .counter-actions { padding: 12px 18px; border-top: 1px solid #f1f5f9; display: flex; gap: 8px; flex-wrap: wrap; }
+
+        /* ── Status badges ── */
+        .badge-waiting   { background: #fef3c7; color: #92400e; }
+        .badge-serving   { background: #dcfce7; color: #166534; }
+        .badge-completed { background: #e0f2fe; color: #075985; }
+        .badge-skipped   { background: #fce7f3; color: #9d174d; }
+        .badge-cancelled { background: #fee2e2; color: #991b1b; }
+        .badge-idle      { background: #f1f5f9; color: #475569; }
+
+        .status-dot {
+            width: 10px; height: 10px; border-radius: 50%; display: inline-block;
+        }
+        .dot-serving   { background: #22c55e; }
+        .dot-idle      { background: #94a3b8; }
+        .dot-paused    { background: #f59e0b; }
+
+        /* ── Queue Table ── */
+        #queue-table td, #queue-table th { vertical-align: middle; }
+        .next-indicator { font-weight: 700; color: #16a34a; font-size: .82rem; }
+
+        /* ── Filters bar ── */
+        .filter-bar { background: #fff; border-radius: 10px; padding: 14px 18px; border: 1px solid #e2e8f0; }
+        .filter-bar .form-select, .filter-bar .form-control { font-size: .85rem; }
+
+        /* ── Section headings ── */
+        .section-heading { font-size: 1.05rem; font-weight: 700; color: #1e293b; }
+        .section-subheading { font-size: .82rem; color: #64748b; }
+
+        /* ── Live pulse ── */
+        @keyframes pulse-dot {
+            0%,100% { opacity: 1; transform: scale(1); }
+            50%      { opacity: .5; transform: scale(1.4); }
+        }
+        .live-indicator { display: inline-flex; align-items: center; gap: 5px; font-size: .75rem; color: #16a34a; font-weight: 600; }
+        .live-indicator span.dot { width:8px; height:8px; background:#16a34a; border-radius:50%; animation: pulse-dot 1.4s infinite; }
+    </style>
+</head>
+<body>
+
+<div class="dashboard-layout">
+    <!-- Sidebar -->
+    <aside class="dashboard-sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-brand">
+                <i class="bi bi-shield-check text-success"></i>
+                <span>Officer Desk</span>
+            </div>
+        </div>
+        <ul class="sidebar-menu">
+            <li class="sidebar-section-title">Officer Operations</li>
+            <li class="sidebar-item">
+                <a href="/officer/dashboard.html" class="sidebar-link active">
+                    <i class="bi bi-broadcast"></i> Calling Terminal
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="/officer/queue.html" class="sidebar-link">
+                    <i class="bi bi-card-checklist"></i> Waiting Queue
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="/officer/current-token.html" class="sidebar-link">
+                    <i class="bi bi-ticket-perforated"></i> Current Token
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="/officer/history.html" class="sidebar-link">
+                    <i class="bi bi-clock-history"></i> Token History
+                </a>
+            </li>
+        </ul>
+        <div class="sidebar-footer">
+            <div class="user-profile-preview mb-2">
+                <div class="user-avatar bg-success auth-user-avatar">O</div>
+                <div class="user-meta">
+                    <div class="user-name auth-user-name">Officer</div>
+                    <div class="user-role-badge auth-user-role">OFFICER</div>
+                </div>
+            </div>
+            <button class="btn btn-sm btn-outline-danger w-100 btn-logout">
+                <i class="bi bi-box-arrow-right me-1"></i> Sign Out
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="dashboard-main">
+        <header class="dashboard-topbar">
+            <div class="topbar-left">
+                <button class="mobile-toggle"><i class="bi bi-list"></i></button>
+                <h1 class="page-title">Desk Service Terminal</h1>
+            </div>
+            <div class="topbar-right d-flex align-items-center gap-3">
+                <span class="live-indicator"><span class="dot"></span> LIVE</span>
+                <span id="speech-status" class="badge bg-light text-secondary border" style="font-size:.72rem;cursor:default" title="Voice announcement status">
+                    <i class="bi bi-volume-mute me-1"></i>Voice
+                </span>
+                <span class="badge bg-primary px-3 py-2 fs-6" id="officer-counter-name">
+                    Counter (Loading...)
+                </span>
+            </div>
+        </header>
+
+        <main class="dashboard-content">
+            <!-- Stats Row -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <div class="stat-label">Citizens Waiting</div>
+                            <div class="stat-value text-warning" id="officer-waiting-count">0</div>
+                        </div>
+                        <div class="stat-icon-wrapper stat-icon-yellow"><i class="bi bi-people"></i></div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <div class="stat-label">Avg Service Duration</div>
+                            <div class="stat-value text-primary" id="officer-avg-service">— min</div>
+                        </div>
+                        <div class="stat-icon-wrapper stat-icon-blue"><i class="bi bi-stopwatch"></i></div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <div class="stat-label">Served Today</div>
+                            <div class="stat-value text-success" id="officer-completed-count">0</div>
+                        </div>
+                        <div class="stat-icon-wrapper stat-icon-green"><i class="bi bi-check2-all"></i></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── Calling Terminal (My Counter) ── -->
+            <div class="row justify-content-center mb-5">
+                <div class="col-lg-8">
+                    <div id="officer-serving-box">
+                        <div class="card p-5 text-center text-muted">
+                            <span class="spinner spinner-dark mx-auto mb-2"></span>
+                            Loading counter status...
+                        </div>
+                    </div>
+                    <!-- Next In Line -->
+                    <div class="card border-0 shadow-sm p-3 mt-3">
+                        <div class="text-muted small text-uppercase fw-bold mb-2">Next Citizen In Line</div>
+                        <div id="officer-next-preview">
+                            <span class="text-muted">Loading next token...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── All Counters Overview ── -->
+            <div class="mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <div class="section-heading"><i class="bi bi-layout-wtf me-2 text-primary"></i>All Counters — Live Queue Status</div>
+                        <div class="section-subheading">Real-time overview of every active counter in this office</div>
+                    </div>
+                    <button class="btn btn-sm btn-outline-secondary" onclick="OfficerApp.refreshAll()">
+                        <i class="bi bi-arrow-clockwise me-1"></i> Refresh
+                    </button>
+                </div>
+                <div class="row g-3" id="all-counters-grid">
+                    <div class="col-12 text-center text-muted py-4">
+                        <span class="spinner-border spinner-border-sm me-2"></span> Loading counters...
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── All Waiting Tokens Table ── -->
+            <div class="mb-5">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <div class="section-heading"><i class="bi bi-list-ol me-2 text-warning"></i>All Waiting Tokens</div>
+                        <div class="section-subheading">Complete queue across all counters</div>
+                    </div>
+                </div>
+
+                <!-- Filter Bar -->
+                <div class="filter-bar mb-3">
+                    <div class="row g-2 align-items-end">
+                        <div class="col-sm-4 col-lg-3">
+                            <label class="form-label small fw-semibold mb-1">Counter</label>
+                            <select class="form-select form-select-sm" id="filter-counter">
+                                <option value="">All Counters</option>
+                            </select>
+                        </div>
+                        <div class="col-sm-4 col-lg-3">
+                            <label class="form-label small fw-semibold mb-1">Status</label>
+                            <select class="form-select form-select-sm" id="filter-status">
+                                <option value="">All Status</option>
+                                <option value="WAITING">Waiting</option>
+                                <option value="SERVING">Serving</option>
+                            </select>
+                        </div>
+                        <div class="col-sm-4 col-lg-3">
+                            <label class="form-label small fw-semibold mb-1">Service</label>
+                            <select class="form-select form-select-sm" id="filter-service">
+                                <option value="">All Services</option>
+                            </select>
+                        </div>
+                        <div class="col-lg-3 d-flex gap-2">
+                            <button class="btn btn-sm btn-primary w-100" onclick="OfficerApp.applyFilters()">
+                                <i class="bi bi-funnel me-1"></i> Apply
+                            </button>
+                            <button class="btn btn-sm btn-outline-secondary" onclick="OfficerApp.clearFilters()">
+                                Clear
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm">
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0" id="queue-table">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="ps-3">#</th>
+                                    <th>Token</th>
+                                    <th>Citizen</th>
+                                    <th>Service</th>
+                                    <th>Counter</th>
+                                    <th>Officer</th>
+                                    <th>Status</th>
+                                    <th>Est. Wait</th>
+                                    <th>Next Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="queue-tbody">
+                                <tr><td colspan="9" class="text-center text-muted py-4">Loading queue...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/js/socket.io.min.js"></script>
+<script src="/js/api.js"></script>
+<script src="/js/common.js"></script>
+<script src="/js/auth.js"></script>
+<script src="/js/socket.js"></script>
+<script src="/js/voice.js"></script>
+<script src="/js/officer.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', async () => {
+        const user = await Auth.requireAuth(['officer', 'admin']);
+        if (user) {
+            // Update voice status badge
+            const pill = document.getElementById('speech-status');
+            if (pill) {
+                if (VoiceAnnouncer.isSupported()) {
+                    pill.className = 'badge bg-success text-white border';
+                    pill.innerHTML = '<i class="bi bi-volume-up me-1"></i>Voice ON';
+                    pill.title = 'Voice announcements active';
+                } else {
+                    pill.className = 'badge bg-warning text-dark border';
+                    pill.innerHTML = '<i class="bi bi-volume-mute me-1"></i>Voice OFF';
+                    pill.title = 'Web Speech API not supported in this browser';
+                }
+            }
+            OfficerApp.init();
+        }
+    });
+</script>
+</body>
+</html>

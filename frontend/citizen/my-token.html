@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Virtual Token Pass — QueueLess</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/css/animations.css">
+    <link rel="stylesheet" href="/css/responsive.css">
+</head>
+<body>
+
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="dashboard-sidebar no-print">
+            <div class="sidebar-header">
+                <div class="sidebar-brand">
+                    <i class="bi bi-shield-check"></i>
+                    <span>QueueLess</span>
+                </div>
+            </div>
+            <ul class="sidebar-menu">
+                <li class="sidebar-section-title">Citizen Menu</li>
+                <li class="sidebar-item"><a href="/citizen/dashboard.html" class="sidebar-link"><i class="bi bi-speedometer2"></i> My Dashboard</a></li>
+                <li class="sidebar-item"><a href="/citizen/take-token.html" class="sidebar-link"><i class="bi bi-plus-circle"></i> Take New Token</a></li>
+                <li class="sidebar-item"><a href="/citizen/select-office.html" class="sidebar-link"><i class="bi bi-building"></i> Select Office</a></li>
+                <li class="sidebar-item"><a href="/citizen/queue-status.html" class="sidebar-link"><i class="bi bi-broadcast-pin"></i> Live Queue Status</a></li>
+                <li class="sidebar-item"><a href="/citizen/history.html" class="sidebar-link"><i class="bi bi-clock-history"></i> Token History</a></li>
+                <li class="sidebar-item"><a href="/citizen/notifications.html" class="sidebar-link"><i class="bi bi-bell"></i> Notifications</a></li>
+                <li class="sidebar-item"><a href="/citizen/profile.html" class="sidebar-link"><i class="bi bi-person"></i> My Profile</a></li>
+            </ul>
+            <div class="sidebar-footer">
+                <button class="btn btn-sm btn-outline-danger w-100 btn-logout"><i class="bi bi-box-arrow-right me-1"></i> Sign Out</button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="dashboard-main">
+            <header class="dashboard-topbar no-print">
+                <div class="topbar-left">
+                    <button class="mobile-toggle"><i class="bi bi-list"></i></button>
+                    <h1 class="page-title">Digital Token Ticket</h1>
+                </div>
+                <div class="topbar-right">
+                    <a href="/citizen/dashboard.html" class="btn btn-outline-secondary btn-sm">
+                        <i class="bi bi-arrow-left me-1"></i> Dashboard
+                    </a>
+                </div>
+            </header>
+
+            <main class="dashboard-content">
+                <div class="row justify-content-center">
+                    <div class="col-lg-7 col-xl-6">
+                        <!-- Printable Token Card Ticket -->
+                        <div class="card printable-token-ticket border-0 shadow-lg rounded-4 p-4 p-md-5 bg-white text-center fade-in" id="token-card-wrapper">
+                            <div class="border-bottom pb-3 mb-4">
+                                <div class="d-flex justify-content-center align-items-center gap-2 mb-1">
+                                    <i class="bi bi-shield-check text-primary fs-3"></i>
+                                    <h4 class="fw-bold mb-0 text-dark">QueueLess Government Office</h4>
+                                </div>
+                                <span class="badge bg-light text-secondary border">OFFICIAL DIGITAL TOKEN PASS</span>
+                            </div>
+
+                            <div class="mb-3">
+                                <span class="badge bg-primary text-uppercase px-3 py-2 fs-6" id="pass-office-name">Office Name</span>
+                                <div class="small text-muted mt-2 fw-semibold" id="pass-office-address">Office Address</div>
+                            </div>
+
+                            <div class="text-muted small text-uppercase fw-bold">Token Number</div>
+                            <div class="token-big-number text-primary my-2" id="pass-token-number">---</div>
+                            <h5 class="fw-semibold text-secondary mb-3" id="pass-service-name">Service Name</h5>
+
+                            <div class="d-flex justify-content-center mb-4" id="pass-status-badge">
+                                <span class="badge-status badge-waiting">Waiting</span>
+                            </div>
+
+                            <div class="token-meta-grid mb-4">
+                                <div class="token-meta-item">
+                                    <div class="meta-label">Position</div>
+                                    <div class="meta-val text-primary" id="pass-position">#1</div>
+                                </div>
+                                <div class="token-meta-item">
+                                    <div class="meta-label">People Ahead</div>
+                                    <div class="meta-val" id="pass-people-ahead">0</div>
+                                </div>
+                                <div class="token-meta-item">
+                                    <div class="meta-label">Est. Wait</div>
+                                    <div class="meta-val text-warning" id="pass-wait-time">-- min</div>
+                                </div>
+                                <div class="token-meta-item">
+                                    <div class="meta-label">Rec. Arrival</div>
+                                    <div class="meta-val text-success" id="pass-arrival">--:--</div>
+                                </div>
+                            </div>
+
+                            <div id="pass-counter-alert" style="display: none;" class="alert alert-success py-2 mb-3 fw-bold">
+                                <i class="bi bi-broadcast me-1"></i> Proceed to: <span id="pass-counter-num">Counter 1</span>
+                            </div>
+
+                            <div class="p-3 bg-light rounded-3 border mb-4">
+                                <div class="fw-semibold small text-muted mb-2">TOKEN VERIFICATION QR CODE</div>
+                                <div id="pass-qr-container">
+                                    <div class="spinner spinner-dark mx-auto my-3"></div>
+                                </div>
+                                <small class="text-muted d-block mt-2">Scan at the office entrance kiosk or desk scanner</small>
+                            </div>
+
+                            <div class="small text-muted mb-4 border-top pt-3 text-start">
+                                <h6 class="fw-bold mb-2">Citizen Details</h6>
+                                <div><strong>Name:</strong> <span class="auth-user-name" id="pass-citizen-name">Citizen</span></div>
+                                <div><strong>Mobile:</strong> <span id="pass-citizen-mobile">--</span></div>
+                                <div><strong>Email:</strong> <span id="pass-citizen-email">--</span></div>
+                                <div><strong>Address:</strong> <span id="pass-citizen-address">--</span></div>
+                                <div><strong>City/State/PIN:</strong> <span id="pass-citizen-city-state">--</span></div>
+                                <div class="mt-2 border-top pt-2"><strong>Issued:</strong> <span id="pass-issued-time">--</span></div>
+                            </div>
+
+                            <!-- Actions (Hidden in print) -->
+                            <div class="no-print d-flex flex-wrap gap-2 justify-content-center">
+                                <button type="button" class="btn btn-outline-primary" onclick="window.print()">
+                                    <i class="bi bi-printer me-1"></i> Print Invoice
+                                </button>
+                                <button type="button" class="btn btn-primary" onclick="downloadTokenPDF()">
+                                    <i class="bi bi-file-pdf me-1"></i> PDF
+                                </button>
+                                <button type="button" class="btn btn-secondary" onclick="downloadTokenTXT()">
+                                    <i class="bi bi-file-text me-1"></i> TXT
+                                </button>
+                                <button type="button" class="btn btn-outline-danger" id="btn-cancel-token" style="display: none;" onclick="cancelCurrentPass()">
+                                    <i class="bi bi-x-circle me-1"></i> Cancel Token
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="/js/socket.io.min.js"></script>
+    <script src="/js/api.js"></script>
+    <script src="/js/common.js"></script>
+    <script src="/js/auth.js"></script>
+    <script src="/js/socket.js"></script>
+    <script>
+        let currentTokenId = null;
+
+        async function loadTokenPass() {
+            const urlParams = new URLSearchParams(window.location.search);
+            currentTokenId = urlParams.get('id');
+
+            if (!currentTokenId) {
+                // Try fetching citizen's active token
+                const myTokens = await API.get('/tokens/my');
+                if (myTokens.success && myTokens.data.active.length > 0) {
+                    currentTokenId = myTokens.data.active[0].id;
+                } else {
+                    window.location.href = '/citizen/dashboard.html';
+                    return;
+                }
+            }
+
+            try {
+                const res = await API.get(`/tokens/${currentTokenId}`);
+                if (res.success && res.data) {
+                    renderPass(res.data);
+
+                    // Connect socket for real-time live updates
+                    SocketManager.init();
+                    SocketManager.joinTokenRoom(res.data.id, (updated) => {
+                        renderPass(updated);
+                        showToast('info', 'Status Updated', `Token status changed to ${updated.status}`);
+                    });
+                }
+            } catch (err) {
+                showToast('error', 'Error', 'Failed to load token pass');
+            }
+        }
+
+        function renderPass(token) {
+            document.getElementById('pass-token-number').textContent = token.token_number;
+            document.getElementById('pass-office-name').textContent = token.office_name;
+            const officeAddrEl = document.getElementById('pass-office-address');
+            if (officeAddrEl) officeAddrEl.textContent = token.office_address || '';
+            document.getElementById('pass-service-name').textContent = token.service_name;
+            document.getElementById('pass-status-badge').innerHTML = getStatusBadge(token.status);
+            document.getElementById('pass-position').textContent = `#${token.queue_position || 1}`;
+            document.getElementById('pass-people-ahead').textContent = token.queue_position > 1 ? token.queue_position - 1 : 0;
+            document.getElementById('pass-wait-time').textContent = `${token.estimated_wait_minutes || 0} min`;
+            document.getElementById('pass-arrival').textContent = token.recommended_arrival || 'Now';
+            document.getElementById('pass-issued-time').textContent = formatDateTime(token.issued_at);
+            
+            // New Profile Info
+            document.getElementById('pass-citizen-name').textContent = token.citizen_name || 'Citizen';
+            document.getElementById('pass-citizen-mobile').textContent = token.citizen_mobile || '--';
+            document.getElementById('pass-citizen-email').textContent = token.citizen_email || '--';
+            document.getElementById('pass-citizen-address').textContent = token.citizen_address || '--';
+            
+            const cityStatePin = [token.citizen_city, token.citizen_state, token.citizen_pin_code].filter(Boolean).join(', ') || '--';
+            document.getElementById('pass-citizen-city-state').textContent = cityStatePin;
+
+            if (token.counter_number) {
+                const alertEl = document.getElementById('pass-counter-alert');
+                alertEl.style.display = 'block';
+                document.getElementById('pass-counter-num').textContent = token.counter_number;
+            }
+
+            // Secure QR: encode verification URL using token_number only (no PII)
+            const qrContainer = document.getElementById('pass-qr-container');
+            if (token.qr_code_path) {
+                qrContainer.innerHTML = `<img src="${token.qr_code_path}" alt="Token QR" class="token-qr-img d-block mx-auto">`;
+            } else {
+                const verifyUrl = `${window.location.origin}/verify?t=${encodeURIComponent(token.token_number)}`;
+                const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?data=${encodeURIComponent(verifyUrl)}&size=160x160&margin=4`;
+                qrContainer.innerHTML = `
+                    <img src="${qrApiUrl}" alt="Token Verification QR" class="d-block mx-auto" style="width:160px;height:160px;" onerror="this.parentElement.innerHTML='<span class=text-muted>QR unavailable</span>'">
+                `;
+            }
+
+            const cancelBtn = document.getElementById('btn-cancel-token');
+            if (token.status === 'WAITING') {
+                cancelBtn.style.display = 'inline-flex';
+            } else {
+                cancelBtn.style.display = 'none';
+            }
+        }
+
+        async function downloadTokenPDF() {
+            if (!currentTokenId) return;
+            const tokenStr = localStorage.getItem('token');
+            const res = await fetch(`/api/tokens/${currentTokenId}/download/pdf`, { headers: { 'Authorization': `Bearer ${tokenStr}` }});
+            if (res.ok) {
+                const blob = await res.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `QueueLess-Token-${document.getElementById('pass-token-number').textContent}.pdf`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                window.URL.revokeObjectURL(url);
+            } else {
+                showToast('error', 'Error', 'Failed to download PDF');
+            }
+        }
+
+        async function downloadTokenTXT() {
+            if (!currentTokenId) return;
+            const tokenStr = localStorage.getItem('token');
+            const res = await fetch(`/api/tokens/${currentTokenId}/download/txt`, { headers: { 'Authorization': `Bearer ${tokenStr}` }});
+            if (res.ok) {
+                const blob = await res.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `QueueLess-Token-${document.getElementById('pass-token-number').textContent}.txt`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                window.URL.revokeObjectURL(url);
+            } else {
+                showToast('error', 'Error', 'Failed to download TXT');
+            }
+        }
+
+        async function cancelCurrentPass() {
+            if (!confirm('Are you sure you want to cancel this token?')) return;
+            try {
+                const res = await API.post(`/tokens/${currentTokenId}/cancel`, {});
+                if (res.success) {
+                    showToast('success', 'Cancelled', 'Token cancelled.');
+                    renderPass(res.data);
+                }
+            } catch (e) {
+                showToast('error', 'Error', e.message);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const user = await Auth.requireAuth(['citizen', 'admin']);
+            if (user) {
+                loadTokenPass();
+            }
+        });
+    </script>
+</body>
+</html>

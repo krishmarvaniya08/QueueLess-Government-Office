@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Token History — Officer Desk</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/css/responsive.css">
+    <style>
+        .filter-bar { background: #fff; border-radius: 10px; padding: 14px 18px; border: 1px solid #e2e8f0; }
+        .badge-completed { background: #e0f2fe; color: #075985; }
+        .badge-skipped   { background: #fce7f3; color: #9d174d; }
+        .badge-cancelled { background: #fee2e2; color: #991b1b; }
+    </style>
+</head>
+<body>
+
+<div class="dashboard-layout">
+    <aside class="dashboard-sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-brand">
+                <i class="bi bi-shield-check text-success"></i>
+                <span>Officer Desk</span>
+            </div>
+        </div>
+        <ul class="sidebar-menu">
+            <li class="sidebar-section-title">Officer Operations</li>
+            <li class="sidebar-item">
+                <a href="/officer/dashboard.html" class="sidebar-link">
+                    <i class="bi bi-broadcast"></i> Calling Terminal
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="/officer/queue.html" class="sidebar-link">
+                    <i class="bi bi-card-checklist"></i> Waiting Queue
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="/officer/current-token.html" class="sidebar-link">
+                    <i class="bi bi-ticket-perforated"></i> Current Token
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="/officer/history.html" class="sidebar-link active">
+                    <i class="bi bi-clock-history"></i> Token History
+                </a>
+            </li>
+        </ul>
+        <div class="sidebar-footer">
+            <div class="user-profile-preview mb-2">
+                <div class="user-avatar bg-success auth-user-avatar">O</div>
+                <div class="user-meta">
+                    <div class="user-name auth-user-name">Officer</div>
+                    <div class="user-role-badge auth-user-role">OFFICER</div>
+                </div>
+            </div>
+            <button class="btn btn-sm btn-outline-danger w-100 btn-logout">
+                <i class="bi bi-box-arrow-right me-1"></i> Sign Out
+            </button>
+        </div>
+    </aside>
+
+    <div class="dashboard-main">
+        <header class="dashboard-topbar">
+            <div class="topbar-left">
+                <button class="mobile-toggle"><i class="bi bi-list"></i></button>
+                <h1 class="page-title">Token History</h1>
+            </div>
+            <div class="topbar-right">
+                <span class="badge bg-primary px-3 py-2 fs-6 auth-user-name">Officer</span>
+            </div>
+        </header>
+
+        <main class="dashboard-content">
+            <div class="mb-4">
+                <div class="section-heading mb-1"><i class="bi bi-clock-history me-2 text-primary"></i>My Token History</div>
+                <div class="section-subheading">Review all tokens you have previously handled.</div>
+            </div>
+
+            <!-- Filters -->
+            <div class="filter-bar mb-4">
+                <div class="row g-2 align-items-end">
+                    <div class="col-sm-6 col-md-3">
+                        <label class="form-label small fw-semibold mb-1">Search Token</label>
+                        <input type="text" id="filter-search" class="form-control form-control-sm" placeholder="e.g. CERT-001">
+                    </div>
+                    <div class="col-sm-6 col-md-3">
+                        <label class="form-label small fw-semibold mb-1">Date</label>
+                        <input type="date" id="filter-date" class="form-control form-control-sm">
+                    </div>
+                    <div class="col-sm-6 col-md-3">
+                        <label class="form-label small fw-semibold mb-1">Status</label>
+                        <select class="form-select form-select-sm" id="filter-status">
+                            <option value="">All Statuses</option>
+                            <option value="COMPLETED">Completed</option>
+                            <option value="SKIPPED">Skipped</option>
+                            <option value="CANCELLED">Cancelled</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3 d-flex gap-2">
+                        <button class="btn btn-sm btn-primary w-100" onclick="OfficerHistory.applyFilters()">
+                            <i class="bi bi-search me-1"></i> Search
+                        </button>
+                        <button class="btn btn-sm btn-outline-secondary" onclick="OfficerHistory.clearFilters()">
+                            Clear
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- History Table -->
+            <div class="card border-0 shadow-sm">
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0" id="history-table">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Token</th>
+                                <th>Citizen</th>
+                                <th>Service</th>
+                                <th>Office</th>
+                                <th>Counter</th>
+                                <th>Called At</th>
+                                <th>Completed At</th>
+                                <th>Duration</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-tbody">
+                            <tr><td colspan="9" class="text-center text-muted py-4">Loading history...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card-footer bg-white border-top-0 py-3 text-center" id="view-more-container" style="display: none;">
+                    <button class="btn btn-outline-primary btn-sm px-4" onclick="OfficerHistory.loadMore()">
+                        <i class="bi bi-chevron-down me-1"></i> View More
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/js/api.js"></script>
+<script src="/js/common.js"></script>
+<script src="/js/auth.js"></script>
+<script>
+    const OfficerHistory = {
+        offset: 0,
+        limit: 10,
+        hasMore: true,
+        currentData: [],
+
+        async init() {
+            // Load all historical records initially (date filter optional)
+            await this.loadData(true);
+        },
+
+        async loadData(reset = false) {
+            if (reset) {
+                this.offset = 0;
+                this.currentData = [];
+                document.getElementById('history-tbody').innerHTML = `<tr><td colspan="9" class="text-center text-muted py-4"><span class="spinner-border spinner-border-sm me-2"></span>Loading...</td></tr>`;
+                document.getElementById('view-more-container').style.display = 'none';
+            }
+
+            const search = document.getElementById('filter-search').value;
+            const date = document.getElementById('filter-date').value;
+            const status = document.getElementById('filter-status').value;
+
+            const params = new URLSearchParams({
+                limit: this.limit,
+                offset: this.offset
+            });
+            if (search) params.append('search', search);
+            if (date) params.append('date', date);
+            if (status) params.append('status', status);
+
+            try {
+                const res = await API.get(`/officer/history?${params.toString()}`);
+                if (res.success) {
+                    this.hasMore = res.data.has_more;
+                    if (reset) {
+                        this.currentData = res.data.history;
+                    } else {
+                        this.currentData = [...this.currentData, ...res.data.history];
+                    }
+                    this.renderTable();
+                }
+            } catch (err) {
+                showToast('error', 'Error', 'Failed to load token history');
+            }
+        },
+
+        renderTable() {
+            const tbody = document.getElementById('history-tbody');
+            if (this.currentData.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="9" class="text-center text-muted py-5"><i class="bi bi-inbox fs-3 d-block mb-2"></i>No tokens found.</td></tr>`;
+                document.getElementById('view-more-container').style.display = 'none';
+                return;
+            }
+
+            tbody.innerHTML = this.currentData.map(t => {
+                let duration = '—';
+                if (t.called_at && t.completed_at && t.status === 'COMPLETED') {
+                    const start = new Date(t.called_at);
+                    const end = new Date(t.completed_at);
+                    const diffMins = Math.round((end - start) / 60000);
+                    duration = `${diffMins} min`;
+                }
+
+                const statusBadge = this.getStatusBadge(t.status);
+                
+                // Use a safe substring for citizen name if needed, but since it's officer portal they can see full name
+                const citizenName = t.citizen_name || '—';
+
+                return `
+                    <tr>
+                        <td class="fw-bold text-primary">${escapeHtml(t.token_number)}</td>
+                        <td>${escapeHtml(citizenName)}</td>
+                        <td class="small">${escapeHtml(t.service_name || '—')}</td>
+                        <td class="small">${escapeHtml(t.office_name || '—')}</td>
+                        <td>${escapeHtml(t.counter_number || '—')}</td>
+                        <td class="small text-muted">${t.called_at || '—'}</td>
+                        <td class="small text-muted">${t.completed_at || t.cancelled_at || '—'}</td>
+                        <td>${duration}</td>
+                        <td>${statusBadge}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            document.getElementById('view-more-container').style.display = this.hasMore ? 'block' : 'none';
+        },
+
+        getStatusBadge(status) {
+            const map = {
+                'COMPLETED': `<span class="badge badge-completed">Completed</span>`,
+                'SKIPPED':   `<span class="badge badge-skipped">Skipped</span>`,
+                'CANCELLED': `<span class="badge badge-cancelled">Cancelled</span>`
+            };
+            return map[status] || `<span class="badge bg-secondary">${escapeHtml(status)}</span>`;
+        },
+
+        applyFilters() {
+            this.loadData(true);
+        },
+
+        clearFilters() {
+            document.getElementById('filter-search').value = '';
+            document.getElementById('filter-date').value = '';
+            document.getElementById('filter-status').value = '';
+            this.loadData(true);
+        },
+
+        loadMore() {
+            this.offset += this.limit;
+            this.loadData(false);
+        }
+    };
+
+    document.addEventListener('DOMContentLoaded', async () => {
+        const user = await Auth.requireAuth(['officer', 'admin']);
+        if (user) {
+            OfficerHistory.init();
+        }
+    });
+</script>
+</body>
+</html>

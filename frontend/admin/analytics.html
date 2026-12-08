@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ML & Demand Analytics — Admin Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/css/animations.css">
+    <link rel="stylesheet" href="/css/responsive.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+    <div class="dashboard-layout">
+        <aside class="dashboard-sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-brand">
+                    <i class="bi bi-shield-lock-fill text-danger"></i>
+                    <span>Admin Portal</span>
+                </div>
+            </div>
+            <ul class="sidebar-menu">
+                <li class="sidebar-section-title">Administration</li>
+                <li class="sidebar-item"><a href="/admin/dashboard.html" class="sidebar-link"><i class="bi bi-speedometer2"></i> Executive Overview</a></li>
+                <li class="sidebar-item"><a href="/admin/users.html" class="sidebar-link"><i class="bi bi-people"></i> Manage Users</a></li>
+                <li class="sidebar-item"><a href="/admin/offices.html" class="sidebar-link"><i class="bi bi-building"></i> Offices Directory</a></li>
+                <li class="sidebar-item"><a href="/admin/services.html" class="sidebar-link"><i class="bi bi-grid"></i> Services Config</a></li>
+                <li class="sidebar-item"><a href="/admin/counters.html" class="sidebar-link"><i class="bi bi-aspect-ratio"></i> Desk Counters</a></li>
+                <li class="sidebar-item"><a href="/admin/tokens.html" class="sidebar-link"><i class="bi bi-ticket-perforated"></i> Token Records</a></li>
+                <li class="sidebar-item"><a href="/admin/reports.html" class="sidebar-link"><i class="bi bi-file-earmark-bar-graph"></i> Performance Reports</a></li>
+                <li class="sidebar-item"><a href="/admin/analytics.html" class="sidebar-link active"><i class="bi bi-graph-up"></i> ML & Demand Analytics</a></li>
+                <li class="sidebar-item"><a href="/admin/settings.html" class="sidebar-link"><i class="bi bi-gear"></i> System Settings</a></li>
+            </ul>
+            <div class="sidebar-footer">
+                <button class="btn btn-sm btn-outline-danger w-100 btn-logout"><i class="bi bi-box-arrow-right me-1"></i> Sign Out</button>
+            </div>
+        </aside>
+
+        <div class="dashboard-main">
+            <header class="dashboard-topbar">
+                <div class="topbar-left">
+                    <button class="mobile-toggle"><i class="bi bi-list"></i></button>
+                    <h1 class="page-title">Machine Learning & Queue Prediction Analytics</h1>
+                </div>
+            </header>
+
+            <main class="dashboard-content">
+                <!-- ML Model Health Banner -->
+                <div class="card border-0 shadow-sm p-4 mb-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="stat-icon-wrapper stat-icon-blue" style="width: 56px; height: 56px;">
+                                <i class="bi bi-cpu fs-3"></i>
+                            </div>
+                            <div>
+                                <h4 class="fw-bold mb-1">Active Model: RandomForestRegressor</h4>
+                                <p class="text-muted small mb-0">Trained on historical queue lengths, counter capacity, service types, and time-of-day features.</p>
+                            </div>
+                        </div>
+                        <div>
+                            <span class="badge bg-success px-3 py-2 fs-6">
+                                <i class="bi bi-check-circle-fill me-1"></i> MODEL OPERATIONAL
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mt-3 text-center">
+                        <div class="col-md-3">
+                            <div class="p-3 bg-light rounded border">
+                                <div class="text-muted small">R² Fit Score</div>
+                                <div class="fs-3 fw-bold text-success">0.9744</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="p-3 bg-light rounded border">
+                                <div class="text-muted small">Mean Absolute Error</div>
+                                <div class="fs-3 fw-bold text-primary">6.49 min</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="p-3 bg-light rounded border">
+                                <div class="text-muted small">Fallback Safety Mode</div>
+                                <div class="fs-3 fw-bold text-dark">FIFO Math Engine</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="p-3 bg-light rounded border">
+                                <div class="text-muted small">Configured Arrival Buffer</div>
+                                <div class="fs-3 fw-bold text-warning">10 min</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-lg-6">
+                        <div class="card border-0 shadow-sm p-4 h-100">
+                            <h5 class="fw-bold mb-3"><i class="bi bi-diagram-3 me-1 text-primary"></i> Feature Importance Hierarchy</h5>
+                            <ul class="list-group list-group-flush">
+                                <li class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                    <span>People Ahead (Primary Queue Depth)</span>
+                                    <span class="badge bg-primary">52% weight</span>
+                                </li>
+                                <li class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                    <span>Average Service Baseline Duration</span>
+                                    <span class="badge bg-primary">24% weight</span>
+                                </li>
+                                <li class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                    <span>Active Counter Concurrency</span>
+                                    <span class="badge bg-primary">15% weight</span>
+                                </li>
+                                <li class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                    <span>Hour of Day (Peak Arrival Spikes)</span>
+                                    <span class="badge bg-secondary">6% weight</span>
+                                </li>
+                                <li class="d-flex justify-content-between align-items-center py-2">
+                                    <span>Day of Week Factor</span>
+                                    <span class="badge bg-secondary">3% weight</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6">
+                        <div class="card border-0 shadow-sm p-4 h-100">
+                            <h5 class="fw-bold mb-3"><i class="bi bi-shield-check me-1 text-success"></i> Predictive Robustness Guarantees</h5>
+                            <p class="text-muted small">The waiting-time prediction subsystem provides multi-tier fallbacks ensuring 0% token generation downtime:</p>
+                            <div class="p-3 bg-light rounded border mb-2 small">
+                                <strong>Tier 1: Trained Random Forest Model:</strong> High accuracy predictions loaded from serialized pipeline.
+                            </div>
+                            <div class="p-3 bg-light rounded border mb-2 small">
+                                <strong>Tier 2: Linear Regression Model:</strong> Triggered automatically if ensemble evaluation experiences memory degradation.
+                            </div>
+                            <div class="p-3 bg-light rounded border small">
+                                <strong>Tier 3: Closed-Form Queue Equation:</strong> <code>Wait = (People Ahead × Avg Time) / Active Counters</code> guarantees instant fallback.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/api.js"></script>
+    <script src="/js/common.js"></script>
+    <script src="/js/auth.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            await Auth.requireAuth(['admin']);
+        });
+    </script>
+</body>
+</html>

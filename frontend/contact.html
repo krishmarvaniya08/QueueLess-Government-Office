@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact & Helpdesk — QueueLess</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/animations.css">
+    <link rel="stylesheet" href="/css/responsive.css">
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg gov-navbar">
+        <div class="container">
+            <a class="navbar-brand gov-brand" href="/">
+                <i class="bi bi-shield-check text-primary"></i>
+                <span>QueueLess <span class="text-primary">Gov</span></span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#govNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="govNav">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-4">
+                    <li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/about.html">About</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/services.html">Services</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="/contact.html">Contact</a></li>
+                </ul>
+                <div class="d-flex align-items-center gap-2">
+                    <a href="/login.html" class="btn btn-outline-primary">Login</a>
+                    <a href="/register.html" class="btn btn-primary">Citizen Register</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container py-5">
+        <div class="row gy-5">
+            <div class="col-lg-5">
+                <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-bold mb-2">HELPDESK DIRECTORY</span>
+                <h1 class="fw-bold mb-3">Get in Touch with Citizen Support</h1>
+                <p class="text-muted mb-4">Have questions about office operating hours, document requirements, or your queue token? Our support officers are here to help.</p>
+
+                <div class="d-flex flex-column gap-3 mb-4">
+                    <div class="d-flex align-items-start gap-3">
+                        <div class="stat-icon-wrapper stat-icon-blue">
+                            <i class="bi bi-geo-alt fs-5"></i>
+                        </div>
+                        <div>
+                            <div class="fw-bold">Central Headquarters</div>
+                            <small class="text-muted">Civic Center Complex, Central Wing, Sector 4, New Delhi - 110001</small>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-start gap-3">
+                        <div class="stat-icon-wrapper stat-icon-green">
+                            <i class="bi bi-telephone fs-5"></i>
+                        </div>
+                        <div>
+                            <div class="fw-bold">Toll-Free Helpline</div>
+                            <small class="text-muted">1800-111-QUE (783) | +91 11 2345 6789</small>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-start gap-3">
+                        <div class="stat-icon-wrapper stat-icon-yellow">
+                            <i class="bi bi-envelope fs-5"></i>
+                        </div>
+                        <div>
+                            <div class="fw-bold">Email Inquiries</div>
+                            <small class="text-muted">support@queueless.gov.in | grievance@queueless.gov.in</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-7">
+                <div class="card p-4 p-md-5 border-0 shadow-sm rounded-4">
+                    <h4 class="fw-bold mb-3">Send a Message</h4>
+                    <form id="contact-form" onsubmit="event.preventDefault(); showToast('success', 'Message Sent', 'Thank you! A citizen support officer will respond shortly.'); this.reset();">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Full Name</label>
+                                <input type="text" class="form-control" required placeholder="John Doe">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Email Address</label>
+                                <input type="email" class="form-control" required placeholder="name@example.com">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Mobile Number</label>
+                                <input type="tel" class="form-control" required placeholder="+91 9876543210">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Subject</label>
+                                <select class="form-select" required>
+                                    <option value="">Choose topic</option>
+                                    <option>Queue Inquiry</option>
+                                    <option>Office Hours</option>
+                                    <option>Document Verification</option>
+                                    <option>Technical Issue</option>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold">Message</label>
+                                <textarea class="form-control" rows="4" required placeholder="Write your inquiry or feedback..."></textarea>
+                            </div>
+                            <div class="col-12 mt-4">
+                                <button type="submit" class="btn btn-primary btn-lg w-100">
+                                    <i class="bi bi-send me-1"></i> Send Message
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="gov-footer mt-auto">
+        <div class="container text-center small text-muted">
+            &copy; 2026 QueueLess Government Office Platform. All Rights Reserved.
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/common.js"></script>
+</body>
+</html>

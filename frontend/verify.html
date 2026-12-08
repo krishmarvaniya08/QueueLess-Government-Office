@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Token Verification — QueueLess Government Office</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/animations.css">
+    <link rel="stylesheet" href="/css/responsive.css">
+</head>
+<body class="bg-light">
+
+    <header class="bg-white border-bottom py-2 shadow-sm">
+        <div class="container d-flex justify-content-between align-items-center">
+            <a class="navbar-brand gov-brand fs-5" href="/">
+                <i class="bi bi-shield-check text-primary"></i>
+                <span>QueueLess <span class="text-primary">Gov</span></span>
+            </a>
+            <a href="/" class="btn btn-sm btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i> Home
+            </a>
+        </div>
+    </header>
+
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-md-7 col-lg-5">
+                <div class="card border-0 shadow-lg rounded-4 p-4 p-md-5 text-center fade-in bg-white">
+                    <div id="verify-loading">
+                        <div class="spinner-border text-primary my-4" role="status"></div>
+                        <h5 class="fw-bold text-muted">Verifying Token Receipt...</h5>
+                    </div>
+
+                    <div id="verify-result" class="d-none">
+                        <div id="verify-badge-icon" class="stat-icon-wrapper stat-icon-green mx-auto mb-3" style="width: 64px; height: 64px;">
+                            <i id="verify-icon" class="bi bi-patch-check-fill fs-2"></i>
+                        </div>
+
+                        <h3 id="verify-title" class="fw-bold mb-1">Official Token Verified</h3>
+                        <p id="verify-subtitle" class="text-muted small mb-4">Official digital appointment pass verified with QueueLess government records.</p>
+
+                        <div class="card bg-light border p-3 mb-4 text-start">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="text-muted small">Token Number:</span>
+                                <strong id="v-token-number" class="fs-5 text-primary">---</strong>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="text-muted small">Status:</span>
+                                <span id="v-status" class="badge bg-success">---</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="text-muted small">Government Office:</span>
+                                <strong id="v-office" class="text-dark">---</strong>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="text-muted small">Service:</span>
+                                <strong id="v-service" class="text-dark">---</strong>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="text-muted small">Assigned Counter:</span>
+                                <strong id="v-counter" class="text-dark">---</strong>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="text-muted small">Issued At:</span>
+                                <span id="v-issued" class="text-muted small">---</span>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-info py-2 small d-flex align-items-center justify-content-center gap-2 mb-3">
+                            <i class="bi bi-shield-lock-fill"></i>
+                            <span>Citizen personal details are masked for public security.</span>
+                        </div>
+
+                        <a href="/" class="btn btn-primary w-100">
+                            <i class="bi bi-house-door me-1"></i> Return to QueueLess Portal
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const params = new URLSearchParams(window.location.search);
+            const tokenNumber = params.get('t') || params.get('token');
+
+            if (!tokenNumber) {
+                showError('Missing Token Identifier', 'No token number was provided in the verification URL.');
+                return;
+            }
+
+            try {
+                const res = await fetch(`/api/tokens/verify/${encodeURIComponent(tokenNumber)}`);
+                const data = await res.json();
+
+                if (res.ok && data.success && data.data) {
+                    showSuccess(data.data);
+                } else {
+                    showError('Verification Failed', data.message || 'Invalid or unrecognized token pass.');
+                }
+            } catch (err) {
+                showError('Network Error', 'Unable to reach the government token verification service.');
+            }
+        });
+
+        function showSuccess(tok) {
+            document.getElementById('verify-loading').classList.add('d-none');
+            const resEl = document.getElementById('verify-result');
+            resEl.classList.remove('d-none');
+
+            document.getElementById('v-token-number').textContent = tok.token_number;
+            document.getElementById('v-office').textContent = tok.office || 'N/A';
+            document.getElementById('v-service').textContent = tok.service || 'N/A';
+            document.getElementById('v-counter').textContent = tok.counter || 'Pending';
+            document.getElementById('v-issued').textContent = tok.issued_at || 'N/A';
+
+            const statusBadge = document.getElementById('v-status');
+            statusBadge.textContent = tok.status;
+            if (tok.status === 'WAITING') {
+                statusBadge.className = 'badge bg-warning text-dark';
+            } else if (tok.status === 'SERVING') {
+                statusBadge.className = 'badge bg-primary';
+            } else if (tok.status === 'COMPLETED') {
+                statusBadge.className = 'badge bg-success';
+            } else {
+                statusBadge.className = 'badge bg-secondary';
+            }
+        }
+
+        function showError(title, msg) {
+            document.getElementById('verify-loading').classList.add('d-none');
+            const resEl = document.getElementById('verify-result');
+            resEl.classList.remove('d-none');
+
+            const iconWrapper = document.getElementById('verify-badge-icon');
+            iconWrapper.className = 'stat-icon-wrapper stat-icon-red mx-auto mb-3';
+            document.getElementById('verify-icon').className = 'bi bi-x-circle-fill text-danger fs-2';
+
+            document.getElementById('verify-title').textContent = title;
+            document.getElementById('verify-subtitle').textContent = msg;
+            document.querySelector('#verify-result .card').classList.add('d-none');
+        }
+    </script>
+</body>
+</html>
